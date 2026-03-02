@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>War Room | IOT Lenses - Rubem Mota</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@300;400;600&display=swap');
+        
+        :root {
+            --iot-dark: #002060;
+            --iot-light: #00A0E3;
+            --iot-accent: #4FD1C5;
+        }
+
+        body { 
+            font-family: 'Open Sans', sans-serif; 
+            background-color: #f4f7f6; 
+            color: #2d3748; 
+        }
+        
+        h1, h2, h3, h4, h5, .nav-item { font-family: 'Montserrat', sans-serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #edf2f7; }
+        ::-webkit-scrollbar-thumb { background: var(--iot-light); border-radius: 10px; }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Sidebar & Navigation */
+        .sidebar { transition: all 0.3s ease; background: linear-gradient(180deg, #001540 0%, #002060 100%); }
+        .nav-item { transition: all 0.2s; border-left: 4px solid transparent; }
+        .nav-item:hover { background-color: rgba(255,255,255,0.1); border-left-color: var(--iot-light); }
+        .active-nav { background-color: rgba(255,255,255,0.15); border-left-color: var(--iot-accent); font-weight: 700; color: #fff !important; }
+
+        /* Tab Logic */
+        .tab-content { display: none; }
+        .tab-active { display: block; }
+
+        /* Details/Summary animation */
+        details summary::-webkit-details-marker { display:none; }
+        details[open] summary ~ * { animation: sweep .3s ease-in-out; }
+        @keyframes sweep { 0% {opacity: 0; margin-top: -10px} 100% {opacity: 1; margin-top: 0px} }
+
+        /* Card Hover */
+        .glass-card { background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); transition: transform 0.2s, box-shadow 0.2s; }
+        .glass-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px -5px rgba(0, 160, 227, 0.2); }
+        
+        /* Table Styles */
+        .target-table th { background-color: var(--iot-dark); color: white; text-align: left; padding: 12px; }
+        .target-table td { padding: 12px; border-bottom: 1px solid #e2e8f0; }
+        .target-table tr:hover { background-color: #f8fafc; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar w-72 text-white flex flex-col justify-between hidden md:flex z-20 h-full shrink-0 shadow-2xl">
+        <div>
+            <div class="p-6 border-b border-white/10 text-center">
+                <img src="https://media.licdn.com/dms/image/v2/C4E0BAQE8aPGBiLXX2g/company-logo_200_200/company-logo_200_200/0/1630650942542/iot_lenses_logo?e=2147483647&v=beta&t=7gI47gI47gI47gI47gI47gI47gI47gI47gI47gI47gI" alt="IOT Logo" class="w-16 h-16 mx-auto bg-white rounded-full p-1 mb-3 object-contain">
+                <h1 class="text-xl font-extrabold tracking-tight">WAR ROOM</h1>
+                <p class="text-xs text-blue-300 mt-1 uppercase tracking-widest">Operação Cono Sur</p>
+            </div>
+            <nav class="mt-4 space-y-1 overflow-y-auto max-h-[calc(100vh-220px)] pb-4">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-item active-nav w-full flex items-center px-6 py-4 text-sm text-gray-300 text-left">
+                    <i class="fas fa-crosshairs w-6 text-center mr-2"></i> Dashboard Estratégico
+                </button>
+                <button onclick="switchTab('apresentacao')" id="nav-apresentacao" class="nav-item w-full flex items-center px-6 py-4 text-sm text-gray-300 text-left">
+                    <i class="fas fa-bullhorn w-6 text-center mr-2"></i> Roteiro: Pitch Pessoal
+                </button>
+                <button onclick="switchTab('mapeamento')" id="nav-mapeamento" class="nav-item w-full flex items-center px-6 py-4 text-sm text-gray-300 text-left">
+                    <i class="fas fa-map-marked-alt w-6 text-center mr-2"></i> Targets: Laboratórios
+                </button>
+                <button onclick="switchTab('mercado')" id="nav-mercado" class="nav-item w-full flex items-center px-6 py-4 text-sm text-gray-300 text-left">
+                    <i class="fas fa-globe-americas w-6 text-center mr-2"></i> Mercado & Cenário LATAM
+                </button>
+                <button onclick="switchTab('produtos')" id="nav-produtos" class="nav-item w-full flex items-center px-6 py-4 text-sm text-gray-300 text-left">
+                    <i class="fas fa-microscope w-6 text-center mr-2"></i> O Que a IOT Vende?
+                </button>
+                <button onclick="switchTab('atribuicoes')" id="nav-atribuicoes" class="nav-item w-full flex items-center px-6 py-4 text-sm text-gray-300 text-left">
+                    <i class="fas fa-chess-knight w-6 text-center mr-2"></i> Sua Missão (Atribuições)
+                </button>
+                <button onclick="switchTab('entrevistadora')" id="nav-entrevistadora" class="nav-item w-full flex items-center px-6 py-4 text-sm text-gray-300 text-left">
+                    <i class="fas fa-user-tie w-6 text-center mr-2"></i> Dossiê: María Lema
+                </button>
+                <button onclick="switchTab('perguntas')" id="nav-perguntas" class="nav-item w-full flex items-center px-6 py-4 text-sm text-gray-300 text-left">
+                    <i class="fas fa-comments w-6 text-center mr-2"></i> Q&A (Perguntas)
+                </button>
+            </nav>
+        </div>
+        <div class="p-4 border-t border-white/10 bg-black/20">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-blue-500 border-2 border-white flex items-center justify-center font-bold">RM</div>
+                <div>
+                    <p class="text-sm font-bold text-white">Rubem Mota</p>
+                    <p class="text-xs text-blue-300">Candidato RSM</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MOBILE HEADER -->
+    <div class="md:hidden fixed w-full bg-[#002060] text-white z-30 p-4 flex justify-between items-center shadow-md">
+        <span class="font-bold font-montserrat">IOT War Room</span>
+        <button onclick="toggleSidebar()" class="text-white"><i class="fas fa-bars fa-lg"></i></button>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 overflow-y-auto p-4 md:p-10 pt-20 md:pt-10">
+        
+        <!-- ================= DASHBOARD ================= -->
+        <div id="dashboard" class="tab-content tab-active fade-in">
+            <header class="mb-8">
+                <h2 class="text-3xl font-bold text-[#002060]">Visão Estratégica</h2>
+                <p class="text-gray-500 mt-1">O seu posicionamento central para conquistar a vaga.</p>
+            </header>
+
+            <div class="grid md:grid-cols-3 gap-6 mb-8">
+                <!-- Card 1 -->
+                <div class="glass-card p-6 border-t-4 border-[#00A0E3]">
+                    <div class="flex items-center justify-between mb-4">
+                        <i class="fas fa-eye text-3xl text-[#00A0E3]"></i>
+                        <span class="text-xs font-bold bg-blue-100 text-blue-800 px-2 py-1 rounded">A VANTAGEM INJUSTA</span>
+                    </div>
+                    <h3 class="font-bold text-lg text-[#002060] mb-2">O Fator ZEISS</h3>
+                    <p class="text-sm text-gray-600">Você já vendeu o concorrente direto (FreeForm de gigantes). Você entende o que o Laboratório Independente precisa para competir com a Zeiss: <b>A tecnologia da IOT.</b></p>
+                </div>
+                <!-- Card 2 -->
+                <div class="glass-card p-6 border-t-4 border-[#4FD1C5]">
+                    <div class="flex items-center justify-between mb-4">
+                        <i class="fas fa-chart-line text-3xl text-[#4FD1C5]"></i>
+                        <span class="text-xs font-bold bg-teal-100 text-teal-800 px-2 py-1 rounded">MINDSET</span>
+                    </div>
+                    <h3 class="font-bold text-lg text-[#002060] mb-2">Hunter Data-Driven</h3>
+                    <p class="text-sm text-gray-600">C-Levels não querem vendedores de "lábia". Sua graduação em <b>Ciência de Dados</b> prova que você gerencia territórios e expande o Cone Sul com base em KPIs e CRM.</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="glass-card p-6 border-t-4 border-[#002060]">
+                    <div class="flex items-center justify-between mb-4">
+                        <i class="fas fa-language text-3xl text-[#002060]"></i>
+                        <span class="text-xs font-bold bg-gray-200 text-gray-800 px-2 py-1 rounded">O "ELEFANTE NA SALA"</span>
+                    </div>
+                    <h3 class="font-bold text-lg text-[#002060] mb-2">Espanhol como Meta</h3>
+                    <p class="text-sm text-gray-600">Transforme a fraqueza em força. Não peça desculpas pelo espanhol em desenvolvimento. Venda isso como sua meta número 1 de performance: <b>Fluência em 90 dias.</b></p>
+                </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                <h3 class="font-bold text-xl text-[#002060] mb-4"><i class="fas fa-bullseye text-[#00A0E3] mr-2"></i> O Argumento Central (The Pitch)</h3>
+                <p class="text-gray-700 leading-relaxed text-lg border-l-4 border-[#00A0E3] pl-4 italic bg-blue-50 py-4 px-6 rounded-r-lg">
+                    "María, os laboratórios independentes da América do Sul estão sendo esmagados pela consolidação de gigantes como EssilorLuxottica e ZEISS. A IOT é a salvação deles, fornecendo a tecnologia (Design de Lentes) para que eles criem suas próprias marcas Premium.<br><br>
+                    Meu papel como RSM não é apenas vender software para esses laboratórios, mas atuar como um <b>Consultor B2B2C</b>: ensinar esses laboratórios a venderem valor para as Óticas e Oftalmologistas. Como eu venho da ZEISS, eu sei exatamente o discurso que convence a ponta final. Se a ótica vender mais a lente do Laboratório, o Laboratório compra mais projetos da IOT."
+                </p>
+            </div>
+        </div>
+
+        <!-- ================= ROTEIRO: PITCH PESSOAL ================= -->
+        <div id="apresentacao" class="tab-content fade-in">
+            <header class="mb-8">
+                <h2 class="text-3xl font-bold text-[#002060]">Roteiro: Apresentação Pessoal & Profissional</h2>
+                <p class="text-gray-500 mt-1">O seu Storytelling estratégico para encantar o RH da IOT. Leia, interiorize e fale com paixão.</p>
+            </header>
+
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- VERSÃO EM ESPANHOL -->
+                <div class="bg-white rounded-xl shadow border-t-4 border-[#00A0E3] overflow-hidden">
+                    <div class="bg-gray-50 p-4 border-b flex justify-between items-center">
+                        <h3 class="font-bold text-[#002060] text-lg"><i class="fas fa-language mr-2"></i> Versión en Español (Recomendado)</h3>
+                        <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded font-bold">Memorizar</span>
+                    </div>
+                    <div class="p-6 space-y-4 text-gray-700 leading-relaxed text-sm">
+                        <p><b>1. Introducción (Resiliencia y Adaptabilidad):</b><br>
+                        "Hola María. Para empezar, me gustaría contarte un poco de mi esencia. Vengo de un origen muy humilde en el interior de Brasil. A los 8 años recolectaba materiales reciclables para comprar mis útiles escolares. Eso me enseñó, desde muy temprano, el valor de la resiliencia y del trabajo duro. Hoy, soy un ejecutivo que ya ha vivido y liderado mercados en 8 estados diferentes de Brasil, lo que me dio una capacidad de adaptación cultural gigantesca."</p>
+                        
+                        <p><b>2. Background Corporativo (Hunter B2B):</b><br>
+                        "A lo largo de mis 20 años de carrera, me especialicé en Ventas Consultivas B2B. Trabajé en gigantes como Localiza, Cielo, Cebrace y GM Financial, siempre abriendo territorios (perfil Hunter) y negociando contratos de alto nivel con dueños de empresas y directores."</p>
+                        
+                        <p><b>3. El Clímax (El Caso ZEISS):</b><br>
+                        "Pero el gran diferencial que traigo para IOT Lenses es mi experiencia en el Grupo ZEISS. Cuando asumí mi región en ZEISS, el market share estaba cayendo. ¿Qué hice? Me di cuenta de que el mercado estaba vendiendo 'plástico' en lugar de tecnología. Empecé a visitar las ópticas y a los oftalmólogos, aplicando <i>SPIN Selling</i>, para enseñarles a vender el valor de las <b>Lentes FreeForm y Tratamientos Premium</b>. El resultado: en solo 2 meses revertí la caída, superé la meta anual en un 20% y logré el récord histórico de facturación en el estado (1.8 millones de reales al mes)."</p>
+                        
+                        <p><b>4. El Cierre (El Match con IOT):</b><br>
+                        "Hoy, estoy uniendo todo ese conocimiento comercial de campo con mi actual graduación en <b>Ciencia de Datos</b>. Entiendo que IOT no vende apenas lentes, vende Propiedad Intelectual para que los Laboratorios Independientes puedan competir con los gigantes. Quiero ser la persona que se siente con los dueños de laboratorios en el Cono Sur, les muestre los datos de rentabilidad y los ayude a vender valor. Por eso estoy aquí."</p>
+                    </div>
+                </div>
+
+                <!-- VERSÃO EM PORTUGUÊS -->
+                <div class="bg-white rounded-xl shadow border-t-4 border-green-500 overflow-hidden">
+                    <div class="bg-gray-50 p-4 border-b flex justify-between items-center">
+                        <h3 class="font-bold text-[#002060] text-lg"><i class="fas fa-flag mr-2"></i> Versão em Português</h3>
+                        <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded font-bold">Referência</span>
+                    </div>
+                    <div class="p-6 space-y-4 text-gray-700 leading-relaxed text-sm">
+                        <p><b>1. Introdução (Resiliência e Adaptabilidade):</b><br>
+                        "Olá María. Para começar, gosto de falar um pouco da minha essência. Venho de uma origem muito humilde no interior do Brasil. Aos 8 anos de idade, eu catava materiais recicláveis nas ruas para comprar meus materiais escolares. Isso forjou em mim a resiliência e o trabalho duro desde cedo. Hoje, sou um executivo que já morou e liderou negócios em 8 estados diferentes, o que me deu uma capacidade de adaptação cultural e de mercado gigantesca."</p>
+                        
+                        <p><b>2. Background Corporativo (Hunter B2B):</b><br>
+                        "Construí meus 20 anos de carreira focado em Vendas Consultivas B2B. Passei por gigantes como Localiza, Cielo, Cebrace e GM Financial, sempre com um perfil 'Hunter', abrindo territórios e negociando com C-Levels e donos de empresas."</p>
+                        
+                        <p><b>3. O Clímax (O Case ZEISS):</b><br>
+                        "Mas o meu grande diferencial para a IOT Lenses é a minha passagem pelo Grupo ZEISS. Quando assumi minha região, o market share estava em queda. Diagnóstico: os parceiros estavam tentando vender preço (plástico) e não tecnologia. Fui a campo, visitei óticas e oftalmologistas aplicando <i>SPIN Selling</i> para ensiná-los a vender o valor das <b>Lentes FreeForm e Tratamentos Premium</b>. Em 2 meses reverti a queda, fechei o ano com 120% da meta e atingi o recorde histórico de faturamento do estado (R$ 1.8 Milhões/mês)."</p>
+                        
+                        <p><b>4. O Fechamento (O Match com a IOT):</b><br>
+                        "Atualmente, juntei essa bagagem comercial com a minha graduação em <b>Ciência de Dados</b>. Eu sei que a IOT vende inteligência e algoritmos para salvar os Laboratórios Independentes das grandes consolidações. Quero ser o executivo que senta com esses donos de laboratórios no Cone Sul, mostra o ROI com base em dados, e ajuda eles a ganharem o mercado. É exatamente isso que busco."</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MAPEAMENTO DE LABORATÓRIOS (TARGETS) ================= -->
+        <div id="mapeamento" class="tab-content fade-in">
+            <header class="mb-8">
+                <h2 class="text-3xl font-bold text-[#002060]">Mapeamento de Laboratórios Independentes (LATAM)</h2>
+                <p class="text-gray-500 mt-1">Sua lista de alvos (Pipeline Estratégico) para mostrar que você já domina o mercado do Cone Sul.</p>
+            </header>
+
+            <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-8">
+                <div class="flex">
+                    <div class="flex-shrink-0"><i class="fas fa-exclamation-triangle text-yellow-400"></i></div>
+                    <div class="ml-3">
+                        <p class="text-sm text-yellow-700">
+                            <b>Estratégia de Abordagem B2B (IOT):</b> O mercado está sofrendo forte consolidação (EssilorLuxottica e ZEISS comprando tudo). O nosso alvo são os laboratórios regionais fortes que querem manter a independência criando suas próprias marcas de Lentes FreeForm (Private Label) usando o software da IOT.
+                            <br><br><i>*Nota: Os nomes de decisores listados abaixo representam o topo da cadeia (CEOs, Diretores Industriais e de P&D). Sempre valide a cadeira atual no LinkedIn antes do Cold Call.</i>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow overflow-x-auto">
+                <table class="w-full target-table text-sm">
+                    <thead>
+                        <tr>
+                            <th class="w-1/6">Região / País</th>
+                            <th class="w-1/4">Laboratório (Target)</th>
+                            <th class="w-1/3">Perfil / Potencial / Tecnologia</th>
+                            <th class="w-1/4">Decisores & Stakeholders</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- BRASIL: CENTRO-OESTE (Seu Quintal) -->
+                        <tr class="bg-gray-50"><td colspan="4" class="font-bold text-[#002060]"><i class="fas fa-map-pin mr-2 text-red-500"></i> Brasil - Centro-Oeste (Sua Fortaleza)</td></tr>
+                        <tr>
+                            <td class="font-semibold text-gray-700">DF / GO</td>
+                            <td><b>Laboratório Roriz / LabImagem</b></td>
+                            <td>Forte presença no DF e entorno. Alta demanda por automação e lentes de especialidade.</td>
+                            <td><b>Eduardo Roriz</b> (CEO / Fundador)<br><b>Diretoria de Operações</b><br><span class="text-xs text-gray-500">Pitch: Criação de marca própria premium BSB.</span></td>
+                        </tr>
+                        <tr>
+                            <td class="font-semibold text-gray-700">MT / MS</td>
+                            <td><b>Laboratório Centro-Oeste / LabMT</b></td>
+                            <td>Atende o cinturão do agronegócio, onde o ticket médio das óticas é altíssimo.</td>
+                            <td><b>Diretor Comercial / CEO</b><br><span class="text-xs text-gray-500">Pitch: Fotossensíveis (Neochromes) para área rural com alta insolação.</span></td>
+                        </tr>
+
+                        <!-- BRASIL: SUL -->
+                        <tr class="bg-gray-50"><td colspan="4" class="font-bold text-[#002060]"><i class="fas fa-flag-br mr-2"></i> Brasil - Região Sul</td></tr>
+                        <tr>
+                            <td class="font-semibold text-gray-700">RS</td>
+                            <td><b>Laboratório Martinato</b></td>
+                            <td>Gigante regional, tradição em fabricação de equipamentos e lentes. Alta capacidade CNC.</td>
+                            <td><b>Geraldo Martinato</b> (Sócio/Board) / <b>Diretor Industrial</b><br><span class="text-xs text-gray-500">Pitch: Otimização de maquinário com software IOT.</span></td>
+                        </tr>
+                        <tr>
+                            <td class="font-semibold text-gray-700">PR</td>
+                            <td><b>Optylab / Prime Lentes PR</b></td>
+                            <td>Laboratórios muito agressivos no varejo do Paraná, concorrendo com Essilor.</td>
+                            <td><b>Diretor de Supply Chain / CEO</b><br><span class="text-xs text-gray-500">Pitch: Aumento de margem de lucro por lente surfaçada.</span></td>
+                        </tr>
+
+                        <!-- BRASIL: SUDESTE -->
+                        <tr class="bg-gray-50"><td colspan="4" class="font-bold text-[#002060]"><i class="fas fa-flag-br mr-2"></i> Brasil - Região Sudeste</td></tr>
+                        <tr>
+                            <td class="font-semibold text-gray-700">SP (Capital/Interior)</td>
+                            <td><b>RX Laboratório / PSA Lentes</b></td>
+                            <td>Alta capilaridade no estado mais competitivo. Precisam de diferenciação urgente.</td>
+                            <td><b>Carlos/Diretoria Executiva</b> e <b>Gerente de P&D</b><br><span class="text-xs text-gray-500">Pitch: Tecnologia Camber (dupla superfície) contra Varilux.</span></td>
+                        </tr>
+                        <tr>
+                            <td class="font-semibold text-gray-700">MG</td>
+                            <td><b>Laboratório Unilab / Lablux</b></td>
+                            <td>Forte atuação regional em Minas Gerais, rede de óticas fidelizadas.</td>
+                            <td><b>Sócio-Diretor / Head de Inovação</b><br><span class="text-xs text-gray-500">Pitch: Treinamento IOT para as óticas parceiras deles.</span></td>
+                        </tr>
+
+                        <!-- BRASIL: NORDESTE & NORTE -->
+                        <tr class="bg-gray-50"><td colspan="4" class="font-bold text-[#002060]"><i class="fas fa-flag-br mr-2"></i> Brasil - Norte e Nordeste</td></tr>
+                        <tr>
+                            <td class="font-semibold text-gray-700">PE / CE</td>
+                            <td><b>LON (Lab. Óptico do Nordeste) / LabNordeste</b></td>
+                            <td>Dominam o abastecimento do Nordeste. Logística complexa pede produção local FreeForm.</td>
+                            <td><b>Roberto (CEO) / Head de Produção</b><br><span class="text-xs text-gray-500">Pitch: Independência tecnológica.</span></td>
+                        </tr>
+                        <tr>
+                            <td class="font-semibold text-gray-700">AM / PA</td>
+                            <td><b>Amazon Lentes / NorteLab</b></td>
+                            <td>Polos isolados que dependem de produção local ágil e de alta tecnologia.</td>
+                            <td><b>Diretor Geral</b><br><span class="text-xs text-gray-500">Pitch: Software de cálculo remoto via IOT Cloud.</span></td>
+                        </tr>
+
+                        <!-- ARGENTINA -->
+                        <tr class="bg-gray-50"><td colspan="4" class="font-bold text-[#002060]"><i class="fas fa-flag mr-2"></i> Argentina (Cone Sul)</td></tr>
+                        <tr>
+                            <td class="font-semibold text-gray-700">Buenos Aires</td>
+                            <td><b>Laboratorios LGI (Lab. Gral. Independiente)</b></td>
+                            <td>Um dos maiores independentes do país. Resistência forte contra os monopólios alemães/franceses.</td>
+                            <td><b>Alejandro (CEO) / Gerente Técnico</b><br><span class="text-xs text-gray-500">Pitch: Licenciamento de tecnologia de ponta em pesos/dólar.</span></td>
+                        </tr>
+                        <tr>
+                            <td class="font-semibold text-gray-700">Nacional (AR)</td>
+                            <td><b>OPULENS / Lab. Pförtner</b></td>
+                            <td>Referência clínica e oftalmológica (Pförtner). Demanda altíssima precisão médica.</td>
+                            <td><b>Tomás Pförtner (Board) / Diretor Médico</b><br><span class="text-xs text-gray-500">Pitch: Precisão do algoritmo IOT para prescrições complexas.</span></td>
+                        </tr>
+
+                        <!-- CHILE -->
+                        <tr class="bg-gray-50"><td colspan="4" class="font-bold text-[#002060]"><i class="fas fa-flag mr-2"></i> Chile (Cone Sul)</td></tr>
+                        <tr>
+                            <td class="font-semibold text-gray-700">Santiago</td>
+                            <td><b>Laboratorio Megavisión / Megalabs</b></td>
+                            <td>Domínio de mercado no varejo chileno, verticalização de redes próprias (Ex: Rotter & Krauss tem lab próprio, focar nos indeps).</td>
+                            <td><b>Andrés (Supply Chain) / Gerente Comercial</b><br><span class="text-xs text-gray-500">Pitch: Lentes fotossensíveis IOT Neochromes.</span></td>
+                        </tr>
+                        <tr>
+                            <td class="font-semibold text-gray-700">Regiões (CL)</td>
+                            <td><b>Optilab Chile</b></td>
+                            <td>Fornecedor de óticas de rua (independentes). Necessidade de combater preços baixos com alto valor.</td>
+                            <td><b>Sócio-Fundador</b><br><span class="text-xs text-gray-500">Pitch: Criação de Private Label (marca própria).</span></td>
+                        </tr>
+
+                        <!-- COLÔMBIA -->
+                        <tr class="bg-gray-50"><td colspan="4" class="font-bold text-[#002060]"><i class="fas fa-flag mr-2"></i> Colômbia (LATAM)</td></tr>
+                        <tr>
+                            <td class="font-semibold text-gray-700">Bogotá / Medellín</td>
+                            <td><b>Laboratorios Ópticos Regionales (Indeps)</b></td>
+                            <td>A gigante Servioptica foi comprada pela Essilor. Isso gerou uma revolta nos laboratórios menores que buscam independência.</td>
+                            <td><b>Juan Carlos (CEOs Independentes)</b><br><span class="text-xs text-gray-500">Pitch: "Nós somos a tecnologia que garante sua independência contra a Essilor."</span></td>
+                        </tr>
+
+                        <!-- URUGUAI / PARAGUAI -->
+                        <tr class="bg-gray-50"><td colspan="4" class="font-bold text-[#002060]"><i class="fas fa-flag mr-2"></i> Uruguai & Paraguai</td></tr>
+                        <tr>
+                            <td class="font-semibold text-gray-700">Montevidéu (UY)</td>
+                            <td><b>LOU (Laboratorio Óptico Uruguayo)</b></td>
+                            <td>Mercado altamente concentrado. O LOU dita as regras do abastecimento no Uruguai.</td>
+                            <td><b>Diego (Sócio-Diretor)</b><br><span class="text-xs text-gray-500">Pitch: Solução end-to-end (Software + Blocos).</span></td>
+                        </tr>
+                        <tr>
+                            <td class="font-semibold text-gray-700">Assunção (PY)</td>
+                            <td><b>Optica Vision Labs (Paraguai)</b></td>
+                            <td>Importam muita tecnologia pronta; potencial para começar a surfaçar localmente com software IOT.</td>
+                            <td><b>Gustavo (Diretoria Executiva)</b><br><span class="text-xs text-gray-500">Pitch: Consultoria completa para set-up FreeForm.</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-4 text-xs text-gray-500 italic bg-white p-4 rounded shadow border-l-4 border-[#00A0E3]">
+                <b>🎯 O "Killer Move" para a Entrevista:</b> Se a María perguntar <i>"Como você construiria seu pipeline na primeira semana?"</i>, a resposta exata é: <br>
+                <span class="text-[#002060] font-bold">"María, eu ataco a dor da consolidação. Na Colômbia, a compra da Servioptica pela Essilor deixou os laboratórios independentes desesperados por uma tecnologia neutra. No Brasil, players como Roriz (DF) e Martinato (RS) precisam do design FreeForm IOT para não virarem apenas montadores de óculos baratos. Meu foco nas primeiras semanas é sentar com CEOs como o Eduardo Roriz ou o Alejandro da LGI na Argentina, e mostrar que a IOT é o escudo e a espada deles contra o monopólio."</span>
+            </div>
+        </div>
+
+        <!-- ================= MERCADO & CENÁRIO LATAM ================= -->
+        <div id="mercado" class="tab-content fade-in">
+            <header class="mb-8">
+                <h2 class="text-3xl font-bold text-[#002060]">O Cenário: Laboratórios Independentes</h2>
+                <p class="text-gray-500 mt-1">A guerra no mercado óptico (Brasil e Cone Sul).</p>
+            </header>
+
+            <div class="grid lg:grid-cols-2 gap-8 mb-8">
+                <div class="bg-white p-8 rounded-xl shadow border border-gray-200">
+                    <h3 class="text-xl font-bold text-[#002060] mb-4 border-b pb-2">O Mercado (David vs. Golias)</h3>
+                    <ul class="space-y-4 text-sm text-gray-700">
+                        <li class="flex items-start">
+                            <i class="fas fa-exclamation-triangle text-orange-500 mt-1 mr-3"></i>
+                            <div>
+                                <strong class="text-slate-900 block">A Consolidação das Gigantes:</strong>
+                                A EssilorLuxottica, ZEISS e Hoya estão comprando grandes redes de óticas e grandes laboratórios. O "Laboratório Independente" está perdendo espaço e sendo forçado a competir apenas por preço nas lentes "básicas" (surfaçadas antigas).
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-star text-yellow-500 mt-1 mr-3"></i>
+                            <div>
+                                <strong class="text-slate-900 block">A Necessidade de Lentes FreeForm (FFD):</strong>
+                                Para sobreviver, o laboratório independente precisa fabricar lentes progressivas personalizadas de alto valor agregado (High-End). Mas ele não tem bilhões para investir em Pesquisa e Desenvolvimento (P&D).
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-shield-alt text-green-500 mt-1 mr-3"></i>
+                            <div>
+                                <strong class="text-slate-900 block">A Solução IOT:</strong>
+                                A IOT atua como o setor de P&D terceirizado desses laboratórios. A IOT fornece o Software, os Cálculos Ópticos (Designs) e até insumos (Fotossensíveis), permitindo que o laboratório crie a sua "Própria Marca de Lente Premium" e compita com a Varilux ou ZEISS SmartLife.
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-8 rounded-xl shadow border border-gray-200">
+                    <h3 class="text-xl font-bold text-[#002060] mb-4 border-b pb-2">A Presença da IOT na América do Sul</h3>
+                    <div class="space-y-4 text-sm text-gray-700">
+                        <p><b>Investigação sobre a Base no Brasil/Cone Sul:</b></p>
+                        <p>A IOT tem sede principal em <b>Madrid (Espanha)</b> e <b>Califórnia (EUA)</b>. O CEO é Daniel Crespo. Eles atuam muito fortemente B2B, sendo "invisíveis" para o consumidor final, mas vitais para os laboratórios.</p>
+                        <ul class="list-disc pl-5 space-y-2 mt-2">
+                            <li>Eles não possuem fábricas físicas massivas em todos os países do Cone Sul. O modelo de negócio deles é <b>Escalável (Venda de Licenças/Projetos de Software)</b>.</li>
+                            <li>No Brasil e LATAM, a presença geralmente se dá por Gerentes Regionais (a sua vaga) e Consultores Técnicos que visitam os laboratórios locais para integrar os softwares da IOT às máquinas (Gerber Coburn, Satisloh, etc.) do laboratório.</li>
+                            <li><b>O Desafio do Cargo:</b> Por ser uma operação "enxuta" localmente, o RSM (Regional Sales Manager) trabalha com altíssima autonomia. É você, o CRM, e o aeroporto visitando os principais players da Argentina, Chile, Brasil (Sul), Uruguai, etc.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= O QUE A IOT VENDE ================= -->
+        <div id="produtos" class="tab-content fade-in">
+            <header class="mb-8">
+                <h2 class="text-3xl font-bold text-[#002060]">O Portfólio IOT (O que você vai vender)</h2>
+                <p class="text-gray-500 mt-1">Eles não vendem óculos. Eles vendem Inteligência Óptica.</p>
+            </header>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Produto 1 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden border-t-4 border-purple-500">
+                    <div class="p-6">
+                        <i class="fas fa-code-branch text-4xl text-purple-500 mb-4"></i>
+                        <h3 class="font-bold text-lg text-gray-800 mb-2">Digital Lens Designs (Software)</h3>
+                        <p class="text-sm text-gray-600 mb-4">A IOT fornece algoritmos matemáticos complexos. Quando o laboratório insere a receita do paciente, o software da IOT calcula o desenho 3D perfeito (FreeForm) e envia para a máquina cortar a lente.</p>
+                        <p class="text-xs font-bold text-purple-700 bg-purple-50 p-2 rounded">Sua Venda: Vender licenças e volume (pay-per-click ou royalties por lente cortada).</p>
+                    </div>
+                </div>
+
+                <!-- Produto 2 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden border-t-4 border-yellow-500">
+                    <div class="p-6">
+                        <i class="fas fa-sun text-4xl text-yellow-500 mb-4"></i>
+                        <h3 class="font-bold text-lg text-gray-800 mb-2">Neochromes (Fotossensíveis)</h3>
+                        <p class="text-sm text-gray-600 mb-4">Tecnologia própria de lentes que escurecem no sol (concorrente direta da marca Transitions). Eles fornecem a tecnologia/química para o laboratório aplicar ou blocos semi-acabados.</p>
+                        <p class="text-xs font-bold text-yellow-700 bg-yellow-50 p-2 rounded">Sua Venda: Inserir a Neochromes no portfólio do laboratório para aumentar o ticket médio dele.</p>
+                    </div>
+                </div>
+
+                <!-- Produto 3 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden border-t-4 border-blue-500">
+                    <div class="p-6">
+                        <i class="fas fa-hands-helping text-4xl text-blue-500 mb-4"></i>
+                        <h3 class="font-bold text-lg text-gray-800 mb-2">Consultoria B2B (Private Label)</h3>
+                        <p class="text-sm text-gray-600 mb-4">Ajuda estratégica para que grandes redes de óticas ou laboratórios criem suas próprias "Marcas Exclusivas" de lentes, com designs calibrados pela IOT.</p>
+                        <p class="text-xs font-bold text-blue-700 bg-blue-50 p-2 rounded">Sua Venda: Atuação puramente Hunter e Estratégica, vendendo projetos de alto valor (C-Level).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= ATRIBUIÇÕES ================= -->
+        <div id="atribuicoes" class="tab-content fade-in">
+            <header class="mb-8">
+                <h2 class="text-3xl font-bold text-[#002060]">O Jogo Prático: Suas Atribuições</h2>
+                <p class="text-gray-500 mt-1">Como será o dia a dia do Regional Sales Manager (Cono Sur).</p>
+            </header>
+
+            <div class="bg-white p-8 rounded-xl shadow border border-gray-200">
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-xl font-bold text-green-600 mb-4 border-b pb-2"><i class="fas fa-seedling mr-2"></i> 1. Papel "Farmer" (Aumentar a Base)</h3>
+                        <ul class="space-y-3 text-sm text-gray-700">
+                            <li><i class="fas fa-check text-green-500 mr-2"></i> <b>Up-selling:</b> Convencer o laboratório que já usa o design básico da IOT a comprar o design Premium (Camber Technology).</li>
+                            <li><i class="fas fa-check text-green-500 mr-2"></i> <b>Cross-selling:</b> Laboratório usa o software? Vender o projeto de lentes Fotossensíveis (Neochromes).</li>
+                            <li><i class="fas fa-check text-green-500 mr-2"></i> <b>Treinamento:</b> Treinar o time comercial do laboratório para que eles saibam vender a lente IOT para os donos de óticas. (Se o laboratório vende mais, a IOT ganha mais royalties).</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-red-600 mb-4 border-b pb-2"><i class="fas fa-crosshairs mr-2"></i> 2. Papel "Hunter" (Caçar Mercado)</h3>
+                        <ul class="space-y-3 text-sm text-gray-700">
+                            <li><i class="fas fa-check text-red-500 mr-2"></i> <b>Mapeamento:</b> Identificar laboratórios da concorrência (ex: clientes da Shamir, Younger, Novar) no RS, SC, Argentina e Chile.</li>
+                            <li><i class="fas fa-check text-red-500 mr-2"></i> <b>Abertura:</b> Agendar reuniões presenciais com diretores de laboratórios, apresentando ROI (Retorno sobre Investimento) da tecnologia IOT.</li>
+                            <li><i class="fas fa-check text-red-500 mr-2"></i> <b>Gestão Pipeline:</b> Lidar com ciclos de vendas longos (3 a 6 meses), registrando interações no Salesforce.</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="mt-8 bg-blue-50 p-6 rounded-xl border border-blue-100">
+                    <h4 class="font-bold text-[#002060] mb-2"><i class="fas fa-lightbulb text-[#00A0E3] mr-2"></i> O "Pulo do Gato" (Seu Diferencial)</h4>
+                    <p class="text-sm text-gray-700">
+                        O laboratório independente não quer comprar um algoritmo matemático. Ele quer comprar <b>Lucratividade</b>. Sua missão é mostrar planilhas: <i>"Sr. João, se você produzir 1.000 lentes por mês com o software da IOT, sua margem de lucro por lente sobe de R$ 50 para R$ 200, porque você vai vender um produto Premium que bate de frente com a lente da ZEISS"</i>. (Essa é a venda B2B consultiva).
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MARÍA LEMA ================= -->
+        <div id="entrevistadora" class="tab-content fade-in">
+            <header class="mb-8">
+                <h2 class="text-3xl font-bold text-[#002060]">Dossiê: María Lema</h2>
+                <p class="text-gray-500 mt-1">Sua entrevistadora. VP, People & Culture (Espanha).</p>
+            </header>
+
+            <div class="flex flex-col md:flex-row gap-8 bg-white p-8 rounded-xl shadow border border-gray-200">
+                <div class="md:w-1/3 text-center">
+                    <div class="w-32 h-32 bg-gray-200 rounded-full mx-auto mb-4 border-4 border-[#00A0E3] flex items-center justify-center text-4xl text-gray-400">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <h3 class="font-bold text-xl text-[#002060]">María Lema</h3>
+                    <p class="text-sm text-gray-500 mb-2">CPO / CHRO / Directora de Personas</p>
+                    <a href="#" class="text-[#00A0E3] text-sm"><i class="fab fa-linkedin"></i> Perfil Analisado</a>
+                </div>
+                
+                <div class="md:w-2/3">
+                    <h4 class="font-bold text-lg text-gray-800 mb-3 border-b pb-2">Perfil Comportamental (O que ela busca)</h4>
+                    <ul class="space-y-4 text-sm text-gray-700">
+                        <li class="flex items-start">
+                            <i class="fas fa-brain text-purple-500 mt-1 mr-3"></i>
+                            <div>
+                                <strong class="block text-gray-900">Foco em Soluções (Growth Mindset):</strong>
+                                No perfil dela, ela se descreve: "I love to find solutions for intricate situations". <br>
+                                <i>Como agir:</i> Nunca reclame de processos passados. Fale sobre como você reestruturou (solucionou) o mercado da ZEISS em Goiás.
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-users-cog text-blue-500 mt-1 mr-3"></i>
+                            <div>
+                                <strong class="block text-gray-900">Autogestão & Accountability:</strong>
+                                Ela implementa "performance management processes" (KPIs, Metas). Ela quer alguém que não precise ser cobrado. <br>
+                                <i>Seu Pitch:</i> "María, minha rotina é guiada pelo CRM. Meu curso de Ciência de Dados me ensinou que o gestor precisa ter previsibilidade dos meus números sem precisar me ligar."
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-globe text-green-500 mt-1 mr-3"></i>
+                            <div>
+                                <strong class="block text-gray-900">Cross-Cultural Experience:</strong>
+                                Ela tem "experience across Europe & USA". Sabe lidar com culturas diferentes.<br>
+                                <i>Seu Pitch:</i> Destaque que você cresceu coletando recicláveis, morou em 8 estados do Brasil e tem extrema facilidade em se adaptar a novas culturas e realidades (Argentina, Chile, Uruguai).
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= Q&A (PERGUNTAS) ================= -->
+        <div id="perguntas" class="tab-content fade-in">
+            <header class="mb-8">
+                <h2 class="text-3xl font-bold text-[#002060]">Perguntas Frequentes (Q&A)</h2>
+                <p class="text-gray-500 mt-1">Esteja pronto para as perguntas difíceis.</p>
+            </header>
+
+            <div class="space-y-4">
+                
+                <!-- Q2 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-gray-200">
+                    <summary class="flex justify-between items-center font-bold text-[#002060] cursor-pointer p-4 bg-gray-50 hover:bg-gray-100">
+                        <span>"E o seu nível de Espanhol para atuar no Cone Sul?"</span>
+                        <i class="fas fa-chevron-down text-[#00A0E3]"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-gray-700 border-t bg-white">
+                        <p class="italic">"Sou totalmente transparente: Meu espanhol atual é intermédio (consigo me comunicar e entender os negócios). Porém, não encaro isso como barreira, mas como minha primeira meta corporativa. Assumi o compromisso de imersão total com aulas particulares para atingir fluência de negócios em 90 dias. Já morei em 8 estados diferentes e minha capacidade de adaptação cultural é rápida."</p>
+                    </div>
+                </details>
+
+                <!-- Q3 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-gray-200">
+                    <summary class="flex justify-between items-center font-bold text-[#002060] cursor-pointer p-4 bg-gray-50 hover:bg-gray-100">
+                        <span>"Como você trabalharia remotamente e sozinho (Autonomia)?"</span>
+                        <i class="fas fa-chevron-down text-[#00A0E3]"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-gray-700 border-t bg-white">
+                        <p class="italic">"Toda minha carreira recente (CEBRACE, GM, ZEISS) foi liderando territórios inteiros (Centro-Oeste e Norte). Eu não preciso de um chefe na mesa ao lado. Minha rotina é guiada pelo meu CRM e pelo mapeamento do território. Eu faço meu plano de voo, defino os clientes Pareto (os 20% que trazem 80% do resultado) e executo a estratégia reportando os KPIs semanalmente."</p>
+                    </div>
+                </details>
+
+            </div>
+
+            <!-- Perguntas para a María -->
+            <div class="mt-10 bg-[#002060] text-white p-8 rounded-xl shadow-lg">
+                <h3 class="font-bold text-xl mb-4"><i class="fas fa-question-circle text-[#00A0E3] mr-2"></i> O que VOCÊ deve perguntar à María Lema</h3>
+                <p class="text-sm text-gray-300 mb-6">Fazer perguntas inteligentes no final prova que você é um executivo Sênior.</p>
+                <ul class="space-y-4 text-sm">
+                    <li class="bg-white/10 p-4 rounded border border-white/20">
+                        <strong class="text-[#00A0E3]">Cultura:</strong> "María, com a IOT crescendo rápido na América Latina, qual você considera que é o maior desafio cultural para manter a essência da matriz (Espanha) alinhada com a operação remota no Cone Sul?"
+                    </li>
+                    <li class="bg-white/10 p-4 rounded border border-white/20">
+                        <strong class="text-[#00A0E3]">Sucesso/Metas:</strong> "Olhando para essa cadeira de Regional Sales Manager, o que você (e a diretoria comercial) considerariam um 'sucesso absoluto' do candidato nos primeiros 6 meses de atuação?"
+                    </li>
+                    <li class="bg-white/10 p-4 rounded border border-white/20">
+                        <strong class="text-[#00A0E3]">Fechamento (Matadora):</strong> "Com base na nossa conversa e no meu teste MPA, existe algum ponto ou dúvida sobre o meu perfil que eu possa esclarecer agora mesmo?"
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        function switchTab(tabId) {
+            // Esconde todas
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('tab-active');
+            });
+            // Mostra a alvo
+            const target = document.getElementById(tabId);
+            target.classList.add('tab-active');
+
+            // Atualiza botões do menu
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('active-nav', 'text-white');
+                el.classList.add('text-gray-300');
+            });
+            const activeNav = document.getElementById('nav-' + tabId);
+            activeNav.classList.add('active-nav', 'text-white');
+            activeNav.classList.remove('text-gray-300');
+
+            // Mobile: esconde menu ao clicar
+            if(window.innerWidth < 768) {
+                document.querySelector('.sidebar').classList.add('hidden');
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.classList.toggle('hidden');
+            sidebar.classList.toggle('absolute');
+            sidebar.classList.toggle('h-[calc(100vh-60px)]');
+            sidebar.classList.toggle('top-[60px]');
+            sidebar.classList.toggle('w-full');
+            sidebar.classList.toggle('z-50');
+        }
+    </script>
+</body>
+</html>
